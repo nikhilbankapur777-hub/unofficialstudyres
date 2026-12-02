@@ -120,6 +120,11 @@
     "icon": "assets/icons/ai.svg",
     "resources": [
      {
+        "heading": "Module 4",
+        "description": "Current Trends in Artificial Intelligence",
+        "link": "assets/Module 4.pdf"
+      },
+      {
         "heading": "Module 3",
         "description": "Prompt Engineering techniques for chatgpt",
         "link": "assets/Module 3.pdf"
