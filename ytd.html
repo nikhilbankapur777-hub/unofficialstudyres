@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Player (Fixed Error 153)</title>
+    <style>
+        body { font-family: system-ui, sans-serif; padding: 20px; background: #f9f9f9; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        #urlInput { width: 70%; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 4px; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; background: #ff0000; color: white; border: none; border-radius: 4px; margin-left: 10px; }
+        button:hover { background: #cc0000; }
+        #player-container { margin-top: 20px; aspect-ratio: 16 / 9; width: 100%; background: #000; }
+        #player { width: 100%; height: 100%; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h3>Paste YouTube Link to Play</h3>
+    <div>
+        <input type="text" id="urlInput" placeholder="e.g. https://www.youtube.com/watch?v=..." />
+        <button onclick="loadVideo()">Play</button>
+    </div>
+    
+    <!-- Player container -->
+    <div id="player-container">
+        <div id="player"></div>
+    </div>
+</div>
+
+<script>
+    var player;
+    var apiReady = false;
+    var pendingVideoId = null;
+
+    // 1. Load YouTube IFrame API
+    var tag = document.createElement('script');
+    tag.src = "https://www.youtube.com/iframe_api";
+    var firstScriptTag = document.getElementsByTagName('script')[0];
+    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+    // 2. API Ready Callback
+    function onYouTubeIframeAPIReady() {
+        apiReady = true;
+        player = new YT.Player('player', {
+            height: '100%', // Use CSS for actual height
+            width: '100%',
+            videoId: '', // Initially empty
+            playerVars: {
+                'playsinline': 1,
+                'origin': window.location.origin, // Critical: Declare source
+                'widget_referrer': window.location.href
+            },
+            events: {
+                'onError': onPlayerError
+            }
+        });
+        
+        // If there's a pending video, play it now
+        if (pendingVideoId) {
+            player.loadVideoById(pendingVideoId);
+            pendingVideoId = null;
+        }
+    }
+
+    // 3. Load Video Logic
+    function loadVideo() {
+        var url = document.getElementById('urlInput').value.trim();
+        var videoId = extractVideoId(url);
+        
+        if (!videoId) {
+            alert('Unable to parse video ID. Please check the link format.');
+            return;
+        }
+
+        if (apiReady && player && typeof player.loadVideoById === 'function') {
+            player.loadVideoById(videoId);
+        } else {
+            // API not ready yet, store ID for later
+            pendingVideoId = videoId;
+        }
+    }
+
+    // 4. Extract Video ID (Supports watch, youtu.be, embed)
+    function extractVideoId(url) {
+        // Regex for common YouTube link formats
+        var regex = /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|v\/))([\w-]{11})/;
+        var match = url.match(regex);
+        return match ? match[1] : null;
+    }
+
+    // 5. Error Handling
+    function onPlayerError(event) {
+        var errorCode = event.data;
+        if (errorCode === 153) {
+            console.error("Error 153: Referrer missing. Are you running this from a local file (file://) or is your server stripping headers?");
+            alert("Configuration Error 153: Please ensure you are running this page on a local server (http://) or a live website, and not opening the file directly.");
+        } else if (errorCode === 2) {
+            alert("Invalid video ID parameter.");
+        } else if (errorCode === 100) {
+            alert("Video not found or is private.");
+        } else if (errorCode === 101 || errorCode === 150) {
+            alert("The video owner does not allow embedding.");
+        }
+    }
+</script>
+
+</body>
+</html>
