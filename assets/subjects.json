@@ -81,10 +81,20 @@
     ]
   },
   "programming": {
-    "name": "Programming",
+    "name": "Python",
     "description": "coming soon",
     "icon": "assets/icons/programming.svg",
     "resources": [
+      {
+        "heading": "Module 3",
+        "description": "strings",
+        "link": "assets/25CSE144_Module_3.pdf"
+      },
+      {
+        "heading": "Module 4",
+        "description": "strings",
+        "link": "assets/25CSE144_Module 4.pdf"
+      },
       {
         "heading": "lab 4,5,6",
         "description": "4,5,6 respectively",
